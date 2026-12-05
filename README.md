@@ -1,5 +1,5 @@
 # Ex.No: 03   COMPUTE THE AUTO FUNCTION(ACF)
-Date: 
+Date: 5/12/2026
 
 ### AIM:
 To Compute the AutoCorrelation Function (ACF) of the data for the first 35 lags to determine the model
@@ -11,33 +11,71 @@ type to fit the data.
 4. Store the results in an array
 5. Represent the result in graphical representation as given below.
 ### PROGRAM:
-import matplotlib.pyplot as plt
+```
 
 import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
 
-data = [3, 16, 156, 47, 246, 176, 233, 140, 130,
-101, 166, 201, 200, 116, 118, 247,
-209, 52, 153, 232, 128, 27, 192, 168, 208,
-187, 228, 86, 30, 151, 18, 254,
-76, 112, 67, 244, 179, 150, 89, 49, 83, 147, 90,
-33, 6, 158, 80, 35, 186, 127]
+# Import the dataset
+data = pd.read_csv("climate.csv", sep=r'\s+')
 
-lags = range(35)
+# Extract mean temperature column
+x = data['meantemp(Y)'].values
 
+# Pre-allocate autocorrelation table
+lags = 35
+acf = np.zeros(lags + 1)
 
-#Pre-allocate autocorrelation table
+# Mean
+mean = np.mean(x)
 
-#Mean
+# Variance
+variance = np.var(x)
 
-#Variance
+# Normalized data
+normalized_data = x - mean
 
-#Normalized data
+# Denominator
+denominator = np.sum(normalized_data ** 2)
 
-#Go through lag components one-by-one
+# Go through lag components one-by-one
+for lag in range(lags + 1):
+    numerator = np.sum(
+        normalized_data[:len(x)-lag] *
+        normalized_data[lag:]
+    )
+    acf[lag] = numerator / denominator
 
-#display the graph
+# Display mean and variance
+print("Mean:", mean)
+print("Variance:", variance)
+
+# Display ACF values
+print("\nAutocorrelation Values:")
+for i in range(lags + 1):
+    print("Lag", i, ":", acf[i])
+
+# Display the graph
+plt.figure(figsize=(10, 5))
+plt.stem(range(lags + 1), acf)
+
+plt.title("Autocorrelation Function (ACF)")
+plt.xlabel("Lags")
+plt.ylabel("Autocorrelation")
+plt.grid(True)
+plt.xticks(range(0, 36, 1))
+plt.show()
+
+```
+
 
 ### OUTPUT:
+<img width="543" height="687" alt="image" src="https://github.com/user-attachments/assets/f5d3f0ad-7853-4b94-8448-518b88a901a6" />
+
+
+<img width="913" height="466" alt="image" src="https://github.com/user-attachments/assets/0d57399f-e035-459e-9e46-10a9f34080e9" />
+
 
 ### RESULT:
         Thus we have successfully implemented the auto correlation function in python.
